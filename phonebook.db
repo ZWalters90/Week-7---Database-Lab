@@ -1,0 +1,123 @@
+import sqlite3
+
+# -------------------------------
+# Database Setup
+# -------------------------------
+
+def initialize_db():
+    conn = sqlite3.connect("phonebook.db")
+    cur = conn.cursor()
+
+    # Create Entries table with id (primary key), name, phone
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS Entries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            phone TEXT NOT NULL
+        );
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+# -------------------------------
+# CRUD Operations
+# -------------------------------
+
+def add_entry(name, phone):
+    conn = sqlite3.connect("phonebook.db")
+    cur = conn.cursor()
+    cur.execute("INSERT INTO Entries (name, phone) VALUES (?, ?)", (name, phone))
+    conn.commit()
+    conn.close()
+    print("Entry added successfully!")
+
+
+def lookup_number(name):
+    conn = sqlite3.connect("phonebook.db")
+    cur = conn.cursor()
+    cur.execute("SELECT phone FROM Entries WHERE name = ?", (name,))
+    result = cur.fetchone()
+    conn.close()
+
+    if result:
+        print(f"{name}'s phone number is: {result[0]}")
+    else:
+        print("Name not found.")
+
+
+def update_number(name, new_phone):
+    conn = sqlite3.connect("phonebook.db")
+    cur = conn.cursor()
+    cur.execute("UPDATE Entries SET phone = ? WHERE name = ?", (new_phone, name))
+    conn.commit()
+
+    if cur.rowcount > 0:
+        print("Phone number updated successfully!")
+    else:
+        print("Name not found.")
+
+    conn.close()
+
+
+def delete_entry(name):
+    conn = sqlite3.connect("phonebook.db")
+    cur = conn.cursor()
+    cur.execute("DELETE FROM Entries WHERE name = ?", (name,))
+    conn.commit()
+
+    if cur.rowcount > 0:
+        print("Entry deleted successfully!")
+    else:
+        print("Name not found.")
+
+    conn.close()
+
+
+# -------------------------------
+# Application Menu
+# -------------------------------
+
+def menu():
+    initialize_db()
+    print("Phonebook Database Initialized.\n")
+
+    while True:
+        print("\n--- Phonebook Menu ---")
+        print("1. Add entry")
+        print("2. Look up phone number")
+        print("3. Change phone number")
+        print("4. Delete entry")
+        print("5. Quit")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            name = input("Enter name: ")
+            phone = input("Enter phone number: ")
+            add_entry(name, phone)
+
+        elif choice == "2":
+            name = input("Enter name to look up: ")
+            lookup_number(name)
+
+        elif choice == "3":
+            name = input("Enter name: ")
+            new_phone = input("Enter new phone number: ")
+            update_number(name, new_phone)
+
+        elif choice == "4":
+            name = input("Enter name to delete: ")
+            delete_entry(name)
+
+        elif choice == "5":
+            print("Exiting program.")
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+# Run the program
+if __name__ == "__main__":
+    menu()
